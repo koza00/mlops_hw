@@ -1,0 +1,8 @@
+.env
+secretkeys.py
+data/
+.ipynb_checkpoints/
+__pycache__/
+*.pkl
+venv/
+.venv/
