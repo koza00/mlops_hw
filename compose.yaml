@@ -1,0 +1,11 @@
+name: mlops-hw1
+
+services:
+  train:
+    build:
+      context: .
+      dockerfile: docker/train/Dockerfile
+    env_file:
+      - .env
+    volumes:
+      - ./artifacts:/artifacts
