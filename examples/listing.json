@@ -1,0 +1,10 @@
+{
+  "accommodates": 3.0,
+  "bathrooms": 1.0,
+  "bedrooms": 2.0,
+  "beds": 2.0,
+  "minimum_nights": 2.0,
+  "neighbourhood_cleansed": "Camden",
+  "property_type": "Entire rental unit",
+  "room_type": "Entire home/apt"
+}
