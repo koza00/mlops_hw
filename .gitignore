@@ -6,3 +6,5 @@ __pycache__/
 *.pkl
 venv/
 .venv/
+mlruns/
+.pytest_cache/
