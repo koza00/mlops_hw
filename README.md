@@ -4,6 +4,8 @@
 
 Обучение и предобработка живут в одном `sklearn` `Pipeline`: медиана и `StandardScaler` для чисел, константа `missing` и `OneHotEncoder` для категорий, дальше `Ridge`. Статистика преобразований считается только на train.
 
+К проекту добавлены ноутбук `03_mlflow.ipynb`, каталог `tests`, workflow GitHub Actions и приложение Streamlit `app.py`.
+
 ## Как запустить
 
 Команды из корня проекта. Файл `.env` уже должен лежать рядом: его собирают из `.env.example` и заполняют своими ключами. `train.py` читает этот файл сам.
@@ -32,7 +34,29 @@ docker compose down
 
 Сервис `train` загружает CSV, записывает `artifacts/model.pkl` и завершает работу. Сервис `api` запускается после этого и принимает запросы на порту 8000. Тело запроса хранится в `examples\listing.json`.
 
-Ноутбуки `01_training.ipynb` и `02_pipeline.ipynb` открывают интерпретатором из `venv`. Они тоже берут ключи из `.env`.
+Ноутбуки `01_training.ipynb`, `02_pipeline.ipynb` и `03_mlflow.ipynb` открывают интерпретатором из `venv`. Они тоже берут ключи из `.env`.
+
+## MLflow
+
+`03_mlflow.ipynb` читает данные из S3, делит выборку по `listing_id` и обучает `Pipeline` из `pipeline.py` при `alpha=1.0` и `alpha=10.0`. В каждом запуске сохраняются гиперпараметры, метрики на полном тесте и файл `pipeline/pipeline.pkl`. Сравнение запусков выводится через `mlflow.search_runs()`. Сервер MLflow и UI не нужны. Каталог `mlruns` в репозиторий не входит.
+
+Ноутбук открывают из корня проекта ядром `venv`. После последовательного запуска ячеек в выводе видны оба запуска.
+
+## Тесты
+
+```powershell
+.\venv\Scripts\python -m pytest
+```
+
+Тесты используют небольшой набор строк и mock для S3. Полное обучение, настоящий бакет и Docker для `pytest` не нужны.
+
+## Streamlit
+
+```powershell
+.\venv\Scripts\streamlit run app.py
+```
+
+Приложение открывает `examples/predictions_baseline.csv` и `examples/predictions_new.csv`. В интерфейсе можно загрузить другой CSV с колонкой `predicted_price`. Считаются число объектов, среднее, медиана и разброс предсказаний. Строятся гистограммы и сравнение базовой и новой выборок. S3 и API для этого запуска не нужны.
 
 ## Данные
 
@@ -54,13 +78,19 @@ CSV читается из Yandex Object Storage.
 ```text
 01_training.ipynb          обучение модели и расчет метрик на тесте
 02_pipeline.ipynb          сохранение Pipeline и предсказание без повторного fit
+03_mlflow.ipynb            два запуска Ridge и сравнение через MLflow
 pipeline.py                чтение данных, Pipeline, разбиение выборки, метрики
 train.py                   командный запуск обучения
 api.py                     обработка POST /predict
+app.py                     разбор CSV с предсказаниями
+tests/                     проверки данных, Pipeline и POST /predict
+.github/workflows/tests.yml  запуск pytest при push и pull_request
 docker/train/Dockerfile    образ обучения
 docker/api/Dockerfile      образ API
 compose.yaml               последовательность сервисов train и api
 examples/listing.json      пример тела запроса
+examples/predictions_baseline.csv  пример базовой выборки для Streamlit
+examples/predictions_new.csv       пример новой выборки для Streamlit
 requirements.txt           список зависимостей
 .env.example               имена переменных окружения
 artifacts/                 каталог для model.pkl, в репозиторий не включается
